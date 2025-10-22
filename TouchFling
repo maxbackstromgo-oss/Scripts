@@ -1,0 +1,33 @@
+-- LocalScript (place in StarterPlayerScripts)
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local rootPart = character:WaitForChild("HumanoidRootPart")
+
+-- Function to fling other players
+local function flingPlayer(otherPart)
+	local otherCharacter = otherPart.Parent
+	local humanoid = otherCharacter:FindFirstChildOfClass("Humanoid")
+	local otherRootPart = otherCharacter:FindFirstChild("HumanoidRootPart")
+
+	-- Check if the touched part belongs to another player's character
+	if humanoid and otherRootPart and otherCharacter ~= character then
+		-- Create a BodyVelocity to fling the other player
+		local bodyVelocity = Instance.new("BodyVelocity")
+		bodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+		bodyVelocity.Velocity = (otherRootPart.Position - rootPart.Position).Unit * 99999999999 + Vector3.new(0, 50, 0) -- Fling direction and upward boost
+		bodyVelocity.Parent = otherRootPart
+
+	end
+end
+
+-- Connect the touch event
+rootPart.Touched:Connect(flingPlayer)
+
+-- Handle character respawn
+player.CharacterAdded:Connect(function(newCharacter)
+	character = newCharacter
+	rootPart = newCharacter:WaitForChild("HumanoidRootPart")
+	rootPart.Touched:Connect(flingPlayer)
+end)
